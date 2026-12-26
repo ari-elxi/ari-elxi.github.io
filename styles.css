@@ -31,6 +31,97 @@ body {
   min-height: 100vh;
 }
 
+body.has-scroll-stage {
+  overflow: hidden;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.scroll-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 5.25rem 1.5rem 4.75rem;
+  pointer-events: none;
+}
+
+.scroll-copy {
+  grid-area: 1 / 1;
+  width: min(38rem, 100%);
+  max-height: 100%;
+  overflow: auto;
+  color: var(--fg);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(1.4rem);
+  pointer-events: none;
+}
+
+.scroll-copy.is-active {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.scroll-copy.is-leaving-up {
+  opacity: 0;
+  transform: translateY(-1.6rem);
+}
+
+.scroll-copy.is-leaving-down {
+  opacity: 0;
+  transform: translateY(1.6rem);
+}
+
+.scroll-copy h1,
+.scroll-copy p {
+  margin: 0;
+  font-weight: 400;
+}
+
+.scroll-copy h1 {
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  letter-spacing: 0.02em;
+}
+
+.scroll-copy p {
+  font-size: clamp(0.98rem, 2.4vw, 1.15rem);
+  line-height: 1.55;
+}
+
+.scroll-copy p + p {
+  margin-top: 0.9rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-copy {
+    transition:
+      opacity 0.38s ease,
+      transform 0.38s ease;
+  }
+}
+
+@media (max-width: 640px) {
+  .scroll-stage {
+    padding: 4.6rem 1.15rem 4.4rem;
+  }
+
+  .scroll-copy {
+    width: 100%;
+  }
+
+  .scroll-copy h1 {
+    font-size: 1.45rem;
+  }
+
+  .scroll-copy p {
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+}
+
 a {
   color: inherit;
   text-decoration: none;
