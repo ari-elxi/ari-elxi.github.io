@@ -72,87 +72,103 @@ function initScrollStage() {
   const panels = [...stage.querySelectorAll(".scroll-copy")];
   const lastStep = panels.length - 1;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let step = 0;
-  let animating = false;
-  let wheelLocked = false;
-  let wheelAccum = 0;
-  let wheelIdleTimer = 0;
-  let touchStartY = null;
+  const pixelsPerStep = 160;
+  const slidePx = 28;
+  let target = 0;
+  let visual = 0;
+  let frame = 0;
+  let idleTimer = 0;
+  let gestureOrigin = 0;
+  let gestureActive = false;
+  let touchY = null;
 
-  function showStep(nextStep, direction) {
-    const target = Math.max(0, Math.min(lastStep, nextStep));
-    if (target === step || animating) return;
-
-    const current = panels[step];
-    const incoming = panels[target];
-    const goingDown = direction > 0;
-    step = target;
-
-    panels.forEach((panel) => {
-      panel.hidden = panel !== current && panel !== incoming;
-      panel.classList.remove("is-active", "is-leaving-up", "is-leaving-down");
-    });
-
-    if (reduceMotion.matches) {
-      current.hidden = true;
-      incoming.hidden = false;
-      incoming.classList.add("is-active");
-      return;
-    }
-
-    animating = true;
-    incoming.hidden = false;
-    incoming.style.transition = "none";
-    incoming.style.transform = goingDown ? "translateY(1.4rem)" : "translateY(-1.4rem)";
-    incoming.style.opacity = "0";
-    incoming.getBoundingClientRect();
-    incoming.style.transition = "";
-    incoming.style.transform = "";
-    incoming.style.opacity = "";
-
-    current.classList.add(goingDown ? "is-leaving-up" : "is-leaving-down");
-    incoming.classList.add("is-active");
-
-    window.setTimeout(() => {
-      current.hidden = true;
-      current.classList.remove("is-leaving-up", "is-leaving-down");
-      animating = false;
-    }, 400);
+  function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
   }
 
   function menuIsOpen() {
     return document.body.classList.contains("menu-open");
   }
 
-  function releaseWheelLockSoon() {
-    window.clearTimeout(wheelIdleTimer);
-    wheelIdleTimer = window.setTimeout(() => {
-      wheelLocked = false;
-      wheelAccum = 0;
-    }, 220);
+  function render(progress) {
+    panels.forEach((panel, index) => {
+      const distance = index - progress;
+      const visible = Math.abs(distance) < 0.999;
+      panel.hidden = !visible;
+      panel.classList.toggle("is-active", Math.abs(distance) < 0.5);
+      if (!visible) {
+        panel.style.opacity = "0";
+        panel.style.transform = `translateY(${distance > 0 ? slidePx : -slidePx}px)`;
+        return;
+      }
+      panel.style.opacity = String(1 - Math.abs(distance));
+      panel.style.transform = `translateY(${distance * slidePx}px)`;
+    });
   }
+
+  function tick() {
+    if (reduceMotion.matches) {
+      visual = target;
+      render(visual);
+      frame = 0;
+      return;
+    }
+    visual += (target - visual) * 0.18;
+    if (Math.abs(target - visual) < 0.002) visual = target;
+    render(visual);
+    frame = visual === target ? 0 : window.requestAnimationFrame(tick);
+  }
+
+  function requestTick() {
+    if (!frame) frame = window.requestAnimationFrame(tick);
+  }
+
+  function setTarget(next) {
+    target = clamp(next, 0, lastStep);
+    if (reduceMotion.matches) {
+      visual = Math.round(target);
+      render(visual);
+      return;
+    }
+    requestTick();
+  }
+
+  function beginGesture() {
+    if (gestureActive) return;
+    gestureOrigin = Math.round(visual);
+    gestureActive = true;
+  }
+
+  function endGestureSoon() {
+    window.clearTimeout(idleTimer);
+    idleTimer = window.setTimeout(() => {
+      gestureActive = false;
+      setTarget(Math.round(target));
+    }, 140);
+  }
+
+  function applyScroll(pixels) {
+    beginGesture();
+    const next = target + pixels / pixelsPerStep;
+    const limited = clamp(next, gestureOrigin - 1, gestureOrigin + 1);
+    setTarget(limited);
+    endGestureSoon();
+  }
+
+  function wheelPixels(event) {
+    if (event.deltaMode === 1) return event.deltaY * 16;
+    if (event.deltaMode === 2) return event.deltaY * window.innerHeight;
+    return event.deltaY;
+  }
+
+  render(0);
 
   window.addEventListener(
     "wheel",
     (event) => {
       if (menuIsOpen()) return;
       event.preventDefault();
-      if (wheelLocked || animating) {
-        releaseWheelLockSoon();
-        return;
-      }
-
-      wheelAccum += event.deltaY;
-      if (Math.abs(wheelAccum) < 28) {
-        releaseWheelLockSoon();
-        return;
-      }
-
-      const direction = wheelAccum > 0 ? 1 : -1;
-      wheelLocked = true;
-      wheelAccum = 0;
-      showStep(step + direction, direction);
-      releaseWheelLockSoon();
+      applyScroll(wheelPixels(event));
     },
     { passive: false }
   );
@@ -161,7 +177,9 @@ function initScrollStage() {
     "touchstart",
     (event) => {
       if (menuIsOpen() || event.touches.length !== 1) return;
-      touchStartY = event.touches[0].clientY;
+      touchY = event.touches[0].clientY;
+      beginGesture();
+      window.clearTimeout(idleTimer);
     },
     { passive: true }
   );
@@ -169,22 +187,23 @@ function initScrollStage() {
   window.addEventListener(
     "touchmove",
     (event) => {
-      if (menuIsOpen()) return;
+      if (menuIsOpen() || touchY == null) return;
       event.preventDefault();
+      const nextY = event.touches[0].clientY;
+      applyScroll(touchY - nextY);
+      touchY = nextY;
+      window.clearTimeout(idleTimer);
     },
     { passive: false }
   );
 
   window.addEventListener(
     "touchend",
-    (event) => {
-      if (menuIsOpen() || touchStartY == null) return;
-      const endY = event.changedTouches[0]?.clientY;
-      const delta = touchStartY - (endY ?? touchStartY);
-      touchStartY = null;
-      if (Math.abs(delta) < 36 || animating) return;
-      const direction = delta > 0 ? 1 : -1;
-      showStep(step + direction, direction);
+    () => {
+      if (touchY == null) return;
+      touchY = null;
+      gestureActive = false;
+      setTarget(Math.round(target));
     },
     { passive: true }
   );
@@ -196,17 +215,11 @@ function initScrollStage() {
 
     const downKeys = ["ArrowDown", "PageDown", " "];
     const upKeys = ["ArrowUp", "PageUp"];
-    if (event.key === " " && event.shiftKey) {
-      event.preventDefault();
-      showStep(step - 1, -1);
-      return;
-    }
-    if (downKeys.includes(event.key)) {
-      event.preventDefault();
-      showStep(step + 1, 1);
-    } else if (upKeys.includes(event.key)) {
-      event.preventDefault();
-      showStep(step - 1, -1);
-    }
+    const goDown = downKeys.includes(event.key) && !(event.key === " " && event.shiftKey);
+    const goUp = upKeys.includes(event.key) || (event.key === " " && event.shiftKey);
+    if (!goDown && !goUp) return;
+    event.preventDefault();
+    gestureActive = false;
+    setTarget(Math.round(visual) + (goDown ? 1 : -1));
   });
 }
