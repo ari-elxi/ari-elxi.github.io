@@ -25,6 +25,7 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  transition: background-color 0.45s ease, color 0.45s ease;
 }
 
 body {
@@ -54,6 +55,7 @@ body.has-scroll-stage {
   overflow: auto;
   color: var(--fg);
   text-align: center;
+  transition: color 0.45s ease;
   opacity: 0;
   transform: translateY(1.75rem);
   pointer-events: none;
@@ -118,6 +120,7 @@ a {
   padding: 0;
   font: inherit;
   cursor: pointer;
+  transition: color 0.45s ease, border-color 0.45s ease;
 }
 
 .site-name {
@@ -146,6 +149,7 @@ a {
   height: 0.28rem;
   border-radius: 50%;
   background: var(--fg);
+  transition: background-color 0.45s ease;
 }
 
 .archive-link {
@@ -171,7 +175,7 @@ a {
   height: 0.92rem;
   border-radius: 50%;
   background: var(--fg);
-  transition: transform 0.2s ease;
+  transition: transform 0.45s ease, background-color 0.45s ease;
 }
 
 html[data-theme="light"] .theme-switch__knob {
@@ -197,7 +201,7 @@ html[data-theme="light"] .theme-switch__knob {
   background: var(--sidebar-bg);
   color: var(--sidebar-fg);
   transform: translateX(100%);
-  transition: transform 0.28s ease;
+  transition: transform 0.28s ease, background-color 0.45s ease, color 0.45s ease;
   z-index: 40;
   display: flex;
   flex-direction: column;
@@ -270,6 +274,20 @@ body.menu-open .menu-toggle {
   .sidebar-nav a::after {
     transition: none;
   }
+
+  html,
+  body,
+  .site-name,
+  .menu-toggle,
+  .archive-link,
+  .theme-switch,
+  .menu-toggle__dots span,
+  .theme-switch__knob,
+  .sidebar,
+  .site-bar,
+  .projects-grid {
+    transition: none;
+  }
 }
 
 .sidebar-footer {
@@ -320,14 +338,11 @@ body.menu-open .menu-toggle {
 }
 
 body.projects-page,
-body.project-detail {
-  background: #000;
-  color: #fff;
-}
-
-html[data-theme="light"] body.project-detail {
-  background: #fff;
-  color: #000;
+body.project-detail,
+body.musings-page,
+body.musing-detail {
+  background: var(--bg);
+  color: var(--fg);
 }
 
 .site-bar {
@@ -336,8 +351,9 @@ html[data-theme="light"] body.project-detail {
   right: 0;
   z-index: 20;
   height: 3.1rem;
-  background: #000;
-  color: #fff;
+  background: var(--bg);
+  color: var(--fg);
+  transition: background-color 0.45s ease, color 0.45s ease;
 }
 
 .site-bar--top {
@@ -349,45 +365,30 @@ html[data-theme="light"] body.project-detail {
 }
 
 body.projects-page .site-name,
-body.projects-page .menu-toggle,
-body.projects-page .archive-link,
-body.projects-page .theme-switch,
 body.project-detail .site-name,
-body.project-detail .menu-toggle,
-body.project-detail .archive-link,
-body.project-detail .theme-switch {
-  color: #fff;
-}
-
-body.projects-page .menu-toggle__dots span,
-body.project-detail .menu-toggle__dots span,
-body.projects-page .theme-switch__knob,
-body.project-detail .theme-switch__knob {
-  background: #fff;
-}
-
-body.projects-page .theme-switch,
-body.project-detail .theme-switch {
-  border-color: #fff;
-}
-
-body.projects-page .site-name,
-body.project-detail .site-name {
+body.musings-page .site-name,
+body.musing-detail .site-name {
   top: 0.95rem;
 }
 
 body.projects-page .menu-toggle,
-body.project-detail .menu-toggle {
+body.project-detail .menu-toggle,
+body.musings-page .menu-toggle,
+body.musing-detail .menu-toggle {
   top: 0.55rem;
 }
 
 body.projects-page .archive-link,
-body.project-detail .archive-link {
+body.project-detail .archive-link,
+body.musings-page .archive-link,
+body.musing-detail .archive-link {
   bottom: 0.95rem;
 }
 
 body.projects-page .theme-switch,
-body.project-detail .theme-switch {
+body.project-detail .theme-switch,
+body.musings-page .theme-switch,
+body.musing-detail .theme-switch {
   bottom: 0.85rem;
 }
 
@@ -396,7 +397,8 @@ body.project-detail .theme-switch {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
   padding: calc(3.1rem + 6px) 6px calc(3.1rem + 1.25rem);
-  background: #000;
+  background: var(--bg);
+  transition: background-color 0.45s ease;
 }
 
 .project-tile {
@@ -475,7 +477,7 @@ body.project-detail .theme-switch {
   display: block;
   width: 100%;
   margin: 0.8rem 0 1.1rem;
-  background: #000;
+  background: var(--bg);
 }
 
 .project-detail iframe {
@@ -517,5 +519,106 @@ body.project-detail .theme-switch {
 
   .sidebar {
     width: min(18.5rem, 88vw);
+  }
+}
+
+.musings-list {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(3.1rem + 1.6rem) 1.5rem calc(3.1rem + 1.6rem);
+}
+
+.musings-title {
+  position: relative;
+  align-self: flex-start;
+  max-width: 100%;
+  font-size: clamp(1.85rem, 5.4vw, 3.5rem);
+  font-weight: normal;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+
+.musings-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -0.12em;
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.35s ease;
+}
+
+.musings-title:hover::after,
+.musings-title:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.musings-title:focus-visible {
+  outline: none;
+}
+
+.musing-detail__main {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 4.4rem 1.25rem 4.6rem;
+}
+
+.musing-detail__back {
+  display: inline-block;
+  margin-bottom: 1.2rem;
+  font-size: 0.92rem;
+}
+
+.musing-detail h1 {
+  margin: 0 0 1.4rem;
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  font-weight: normal;
+  line-height: 1.25;
+}
+
+.musing-detail .thoughts-piece-prose {
+  margin: 0 0 1rem;
+  font-size: 1.02rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.musing-detail .thoughts-piece-break {
+  border: 0;
+  border-top: 1px solid currentColor;
+  opacity: 0.28;
+  margin: 1.8rem 0;
+}
+
+.musing-detail .thoughts-piece-figure {
+  margin: 0.4rem 0 0;
+}
+
+.musing-detail .thoughts-piece-figure__img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 640px) {
+  .musings-list {
+    padding-left: 1.1rem;
+    padding-right: 1.1rem;
+  }
+
+  .musings-title {
+    font-size: clamp(1.55rem, 8vw, 2.2rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .musings-title::after {
+    transition: none;
   }
 }
