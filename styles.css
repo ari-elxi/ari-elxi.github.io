@@ -262,6 +262,10 @@ body.menu-open .menu-toggle {
   transform: scaleX(1);
 }
 
+.sidebar-nav a:focus-visible::after {
+  bottom: -0.42rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sidebar-nav a::after {
     transition: none;
@@ -490,9 +494,8 @@ body.project-detail .theme-switch {
 
   .project-tile__title {
     opacity: 1;
-    background: linear-gradient(transparent, rgba(0, 0, 0, 0.72));
-    align-items: end;
-    padding-bottom: 0.55rem;
+    background: rgba(0, 0, 0, 0.42);
+    align-items: center;
   }
 }
 
