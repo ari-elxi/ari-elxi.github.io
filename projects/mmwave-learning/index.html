@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>mmWave-to-3D Occupancy</title>
+    <link rel="stylesheet" href="../../styles.css?v=projects-1" />
+    <script>
+      try {
+        if (localStorage.getItem("ari-elxi-theme") === "light") {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      } catch (_) {}
+    </script>
+  </head>
+  <body class="project-detail">
+    <div class="site-bar site-bar--top" aria-hidden="true"></div>
+    <div class="site-bar site-bar--bottom" aria-hidden="true"></div>
+    <a class="site-name" href="https://ari-elxi.github.io/">yuanxi arielsie li</a>
+    <button
+      class="menu-toggle"
+      type="button"
+      aria-label="Open menu"
+      aria-expanded="false"
+      aria-controls="site-sidebar"
+    >
+      <span class="menu-toggle__dots" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </span>
+    </button>
+    <button
+      class="theme-switch"
+      type="button"
+      role="switch"
+      aria-checked="false"
+      aria-label="Switch to light mode"
+    >
+      <span class="theme-switch__knob"></span>
+    </button>
+    <a class="archive-link" href="../../archive/index.html">archive jun 2026</a>
+    <div class="sidebar-backdrop"></div>
+    <aside class="sidebar" id="site-sidebar" aria-hidden="true">
+      <button class="sidebar-close" type="button" aria-label="Close menu">×</button>
+      <nav class="sidebar-nav">
+        <a href="../../cv/">CV</a>
+        <a href="../../projects/">projects</a>
+        <a href="../../musings/">musings</a>
+        <a href="../../miscellaneous/">miscellaneous</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="socials">
+          <span aria-label="Instagram" title="Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm0 2a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H7zm5 2.8A4.2 4.2 0 1 1 7.8 12 4.2 4.2 0 0 1 12 7.8zm0 2A2.2 2.2 0 1 0 14.2 12 2.2 2.2 0 0 0 12 9.8zM17.4 6.4a1 1 0 1 1-1 1 1 1 0 0 1 1-1z"
+              />
+            </svg>
+          </span>
+          <a
+            href="https://www.linkedin.com/in/yuanxi-arielsie-li"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M6.5 9H4V20h2.5V9zM5.2 4A1.6 1.6 0 1 0 5.2 7.2 1.6 1.6 0 0 0 5.2 4zM20 20h-2.5v-5.6c0-1.5-.5-2.5-1.8-2.5-1 0-1.5.7-1.8 1.3-.1.2-.1.6-.1.9V20H11V9h2.4v1.5c.4-.7 1.3-1.8 3.2-1.8 2.3 0 4.4 1.5 4.4 4.8V20z"
+              />
+            </svg>
+          </a>
+        </div>
+        <div>Beijing CN x Cambridge USA</div>
+        <a href="tel:+14436520764">+1(443)652-0764</a>
+        <a href="mailto:liyuanxi0@gmail.com">liyuanxi0@gmail.com</a>
+      </div>
+    </aside>
+    <main class="project-detail__main">
+      <a class="project-detail__back" href="../">← projects</a>
+      <h1>mmWave-to-3D Occupancy: Summer 2026</h1>
+
+      
+      
+
+      <article class="things-project-body traces-flow">
+        <figure class="things-embed things-embed--image things-project-body__hero">
+          <img
+            src="../../archive/things/mmWaveLearning/bodyPhoto.png"
+            alt=""
+            class="things-embed__img"
+            loading="lazy"
+          />
+        </figure>
+
+        <div class="things-project__statement">
+          <p>
+            This summer I&rsquo;ve been working in the Signal Kinetics Lab under Prof. Fadel Adib and
+            Dr. Laura Dodds on 3D occupancy prediction from mmWave radar: recovering volumetric scene
+            structure from sparse radar returns rather than optical sensors.
+          </p>
+          <p>The work splits into two coupled pipelines:</p>
+          <p>
+            <strong>Training pipeline.</strong> I&rsquo;ve been debugging and extending the NRDK
+            deep-learning pipeline that maps raw mmWave radar data to 3D occupancy predictions. This
+            has involved diagnosing training instability (loss divergence, unstable gradients across
+            configurations), reworking data augmentation to improve generalization, and standing up the
+            GPU compute environment &mdash; including getting the training stack working correctly on
+            Blackwell-generation hardware, which required working around driver/library compatibility
+            issues not yet well-documented for this class of GPU.
+          </p>
+          <p>
+            <strong>Synthetic data-generation pipeline.</strong> Since real mmWave-labeled 3D
+            occupancy data is scarce, a large part of the work is generating usable synthetic training
+            data. I integrated OmniObject3D as an asset source for more diverse synthetic scenes, and
+            spent significant time on sim-to-real domain gap analysis &mdash; characterizing where
+            synthetic radar returns diverge from real-world signal characteristics (noise profiles,
+            multipath, material reflectivity) so the gap doesn&rsquo;t tank downstream model
+            performance. I also implemented noise injection to make training more robust to real-world
+            signal artifacts, resolved git merge conflicts across parallel pipeline development, and
+            built out multi-GPU parallel generation to make dataset scale tractable.
+          </p>
+          <p>
+            Development runs on the MIT Media Lab&rsquo;s matlaber compute cluster
+            (Kerberos-authenticated), so a nontrivial fraction of the summer has also gone into
+            cluster/systems work &mdash; environment setup, auth, and getting distributed jobs to run
+            reliably.
+          </p>
+          <p>
+            The core technical bet: mmWave radar is low-cost, works in darkness, penetrates occlusions,
+            and is inherently privacy-preserving compared to camera-based sensing &mdash; but the
+            inverse problem (sparse, noisy reflections &rarr; dense 3D occupancy) is hard, and the
+            sim-to-real gap is the main bottleneck standing between synthetic-data-scale training and
+            real-world deployment.
+          </p>
+          <p>
+            <a
+              class="things-project-repo-note__link"
+              href="https://www.media.mit.edu/projects/reconstructing-hidden-objects-with-wireless-signals-1/overview/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Learn more about the lab&rsquo;s work here.</a
+            >
+          </p>
+        </div>
+      </article>
+    
+    </main>
+
+    <script src="../../script.js?v=projects-1"></script>
+  </body>
+</html>
