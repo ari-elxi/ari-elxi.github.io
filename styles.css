@@ -25,6 +25,7 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  transition: background-color 0.45s ease, color 0.45s ease;
 }
 
 body {
@@ -54,6 +55,7 @@ body.has-scroll-stage {
   overflow: auto;
   color: var(--fg);
   text-align: center;
+  transition: color 0.45s ease;
   opacity: 0;
   transform: translateY(1.75rem);
   pointer-events: none;
@@ -118,6 +120,7 @@ a {
   padding: 0;
   font: inherit;
   cursor: pointer;
+  transition: color 0.45s ease, border-color 0.45s ease;
 }
 
 .site-name {
@@ -146,6 +149,7 @@ a {
   height: 0.28rem;
   border-radius: 50%;
   background: var(--fg);
+  transition: background-color 0.45s ease;
 }
 
 .archive-link {
@@ -171,7 +175,7 @@ a {
   height: 0.92rem;
   border-radius: 50%;
   background: var(--fg);
-  transition: transform 0.2s ease;
+  transition: transform 0.45s ease, background-color 0.45s ease;
 }
 
 html[data-theme="light"] .theme-switch__knob {
@@ -197,7 +201,7 @@ html[data-theme="light"] .theme-switch__knob {
   background: var(--sidebar-bg);
   color: var(--sidebar-fg);
   transform: translateX(100%);
-  transition: transform 0.28s ease;
+  transition: transform 0.28s ease, background-color 0.45s ease, color 0.45s ease;
   z-index: 40;
   display: flex;
   flex-direction: column;
@@ -270,6 +274,20 @@ body.menu-open .menu-toggle {
   .sidebar-nav a::after {
     transition: none;
   }
+
+  html,
+  body,
+  .site-name,
+  .menu-toggle,
+  .archive-link,
+  .theme-switch,
+  .menu-toggle__dots span,
+  .theme-switch__knob,
+  .sidebar,
+  .site-bar,
+  .projects-grid {
+    transition: none;
+  }
 }
 
 .sidebar-footer {
@@ -321,13 +339,8 @@ body.menu-open .menu-toggle {
 
 body.projects-page,
 body.project-detail {
-  background: #000;
-  color: #fff;
-}
-
-html[data-theme="light"] body.project-detail {
-  background: #fff;
-  color: #000;
+  background: var(--bg);
+  color: var(--fg);
 }
 
 .site-bar {
@@ -336,8 +349,9 @@ html[data-theme="light"] body.project-detail {
   right: 0;
   z-index: 20;
   height: 3.1rem;
-  background: #000;
-  color: #fff;
+  background: var(--bg);
+  color: var(--fg);
+  transition: background-color 0.45s ease, color 0.45s ease;
 }
 
 .site-bar--top {
@@ -346,29 +360,6 @@ html[data-theme="light"] body.project-detail {
 
 .site-bar--bottom {
   bottom: 0;
-}
-
-body.projects-page .site-name,
-body.projects-page .menu-toggle,
-body.projects-page .archive-link,
-body.projects-page .theme-switch,
-body.project-detail .site-name,
-body.project-detail .menu-toggle,
-body.project-detail .archive-link,
-body.project-detail .theme-switch {
-  color: #fff;
-}
-
-body.projects-page .menu-toggle__dots span,
-body.project-detail .menu-toggle__dots span,
-body.projects-page .theme-switch__knob,
-body.project-detail .theme-switch__knob {
-  background: #fff;
-}
-
-body.projects-page .theme-switch,
-body.project-detail .theme-switch {
-  border-color: #fff;
 }
 
 body.projects-page .site-name,
@@ -396,7 +387,8 @@ body.project-detail .theme-switch {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
   padding: calc(3.1rem + 6px) 6px calc(3.1rem + 1.25rem);
-  background: #000;
+  background: var(--bg);
+  transition: background-color 0.45s ease;
 }
 
 .project-tile {
@@ -475,7 +467,7 @@ body.project-detail .theme-switch {
   display: block;
   width: 100%;
   margin: 0.8rem 0 1.1rem;
-  background: #000;
+  background: var(--bg);
 }
 
 .project-detail iframe {
